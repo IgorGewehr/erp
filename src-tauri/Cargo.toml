@@ -1,0 +1,117 @@
+[package]
+name = "erp-posto"
+version = "0.1.0"
+description = "ERP para Postos de Combustível - Sistema completo com emissão fiscal, TEF e controle de bombas"
+authors = ["Igor Gewehr"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/igorgewehr/erp-posto"
+
+[lib]
+name = "erp_posto_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Tauri
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-process = "2"
+tauri-plugin-shell = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-os = "2"
+tauri-plugin-updater = "2"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+# Database (SQLite for offline-first)
+rusqlite = { version = "0.32", features = ["bundled", "backup", "blob", "chrono"] }
+r2d2 = "0.8"
+r2d2_sqlite = "0.25"
+
+# Async Runtime
+tokio = { version = "1", features = ["full"] }
+
+# Date/Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# UUID
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Hardware Communication (Serial Port for printers, pumps)
+serialport = "4"
+
+# Crypto (for digital certificates, XML signing)
+sha2 = "0.10"
+base64 = "0.22"
+ring = "0.17"
+
+# XML Processing (for NF-e/NFC-e)
+quick-xml = { version = "0.36", features = ["serialize"] }
+roxmltree = "0.20"
+
+# HTTP Client (for SEFAZ communication)
+reqwest = { version = "0.12", features = ["json", "rustls-tls", "blocking"] }
+
+# Logging
+log = "0.4"
+env_logger = "0.11"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Error Handling
+thiserror = "2"
+anyhow = "1"
+
+# Numeric/Decimal (for money calculations)
+rust_decimal = { version = "1", features = ["serde"] }
+
+# Validation
+validator = { version = "0.18", features = ["derive"] }
+
+# Password Hashing
+argon2 = "0.5"
+
+# Regex
+regex = "1"
+
+# Compression (for backups)
+zip = "2"
+flate2 = "1"
+
+# System Info
+sysinfo = "0.32"
+
+# Encoding for Brazilian fiscal documents
+encoding_rs = "0.8"
+
+[target.'cfg(windows)'.dependencies]
+# Windows-specific deps for TEF/hardware
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_Devices_Communication",
+    "Win32_Storage_FileSystem",
+]}
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+opt-level = "z"
+
+[profile.dev]
+opt-level = 0
+debug = true
